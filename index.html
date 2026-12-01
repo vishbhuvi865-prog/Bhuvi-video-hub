@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bhuvi Video Hub</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090d18;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:24px 16px;text-align:center;
+ background:linear-gradient(135deg,#151d3b,#39206c);
+}
+header h1{margin:0;font-size:28px}
+header p{color:#c9c9dc}
+.container{padding:20px;max-width:500px;margin:auto}
+.card{
+ background:#151d2e;padding:20px;
+ border-radius:18px;margin-bottom:18px;
+}
+input{
+ width:100%;padding:15px;border-radius:10px;
+ border:1px solid #454c65;background:#0b1220;
+ color:white;font-size:15px;
+}
+button{
+ width:100%;padding:15px;border:0;
+ border-radius:10px;background:#7555ef;
+ color:white;font-size:16px;font-weight:bold;
+ margin-top:12px;cursor:pointer;
+}
+.secondary{background:#252f47}
+#result{display:none}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
+footer{text-align:center;color:#777;padding:25px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>▶ Bhuvi Video Hub</h1>
+<p>Your Personal Video Toolkit</p>
+</header>
+
+<div class="container">
+<div class="card">
+<h2>🎬 Video Explorer</h2>
+<p>YouTube video link डालें</p>
+<input id="url" placeholder="Paste YouTube URL here">
+<button onclick="getVideo()">Get Video Info</button>
+<p id="error" style="color:#ff7777"></p>
+</div>
+
+<div class="card" id="result">
+<h2>Video Preview</h2>
+<div id="preview"></div>
+<h3 id="videoTitle">Video Ready</h3>
+<button onclick="openYoutube()">Open on YouTube</button>
+<button class="secondary" onclick="copyLink()">Copy Video Link</button>
+</div>
+
+<div class="card">
+<h3>✨ Features</h3>
+<p>🎥 Video Preview</p>
+<p>🔗 Link Detection</p>
+<p>📋 Copy Video Link</p>
+<p>📱 Mobile Friendly</p>
+</div>
+</div>
+
+<footer>Made with ❤️ by Bhuvi</footer>
+
+<script>
+let currentUrl="";
+
+function getVideo(){
+ const input=document.getElementById("url").value.trim();
+ const error=document.getElementById("error");
+ const result=document.getElementById("result");
+ const preview=document.getElementById("preview");
+ let id=null;
+
+ try{
+  const u=new URL(input);
+  if(u.hostname==="youtu.be"){
+   id=u.pathname.slice(1);
+  }else if(
+   u.hostname==="youtube.com"||
+   u.hostname==="www.youtube.com"||
+   u.hostname==="m.youtube.com"
+  ){
+   id=u.searchParams.get("v");
+   if(!id && u.pathname.startsWith("/shorts/"))
+    id=u.pathname.split("/")[2];
+   if(!id && u.pathname.startsWith("/embed/"))
+    id=u.pathname.split("/")[2];
+  }
+ }catch(e){}
+
+ if(!id || !/^[a-zA-Z0-9_-]{11}$/.test(id)){
+  error.textContent="Valid YouTube link डालें!";
+  result.style.display="none";
+  return;
+ }
+
+ error.textContent="";
+ currentUrl="https://www.youtube.com/watch?v="+id;
+ preview.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'" allowfullscreen></iframe>';
+ document.getElementById("videoTitle").textContent="Video Preview Ready";
+ result.style.display="block";
+}
+
+function openYoutube(){
+ if(currentUrl) window.open(currentUrl,"_blank");
+}
+
+function copyLink(){
+ if(currentUrl){
+  navigator.clipboard.writeText(currentUrl)
+   .then(()=>alert("Link copied!"));
+ }
+}
+</script>
+</body>
+</html>
